@@ -1,0 +1,2 @@
+com\medicore\gateway\filter\JwtGatewayFilter.class
+com\medicore\gateway\filter\CorrelationIdFilter.class
