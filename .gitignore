@@ -1,0 +1,4 @@
+**/target/
+.metadata/
+**/node_modules/
+**/.env

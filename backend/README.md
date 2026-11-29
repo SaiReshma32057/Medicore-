@@ -20,9 +20,11 @@ This directory contains 11 independently deployable Spring Boot 3.2 services tar
 
 ## Configuration
 
-For local development, all nine database-backed services use MySQL username `root` and password `root`, configured directly in their `application.properties` files. The user service and API gateway still require the same `JWT_SECRET` environment variable to sign and validate tokens; use a high-entropy secret of at least 32 bytes. Optional variables include `MYSQL_HOST` (default `localhost`), `MYSQL_PORT` (default `3306`), `EUREKA_CLIENT_SERVICEURL_DEFAULTZONE`, and `JWT_EXPIRATION_MS` (default `3600000`). Every service uses database `medicoree_db` and the exact JDBC URL configured in its properties. Do not use the local database credentials in production.
+All nine database-backed services use MySQL database `medicoree_db`. Set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USERNAME`, and `MYSQL_PASSWORD` for the deployment; local host/port defaults are intended only for development. The Render Blueprint expects an existing MySQL instance and does not provision PostgreSQL or invent credentials. The services currently share the same database.
 
-The payment service supports UPI through Razorpay and cash on delivery. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the payment-service environment to enable UPI test checkout; never commit these values. The test/live mode is determined by the Razorpay keys.
+The API Gateway and user service require the same `JWT_SECRET`. The Blueprint generates it once for the user service and references it from the gateway. Eureka clients use the internal registry host/port supplied as `EUREKA_SERVER_HOSTPORT`; the local fallback is for development only.
+
+The payment service uses Razorpay for UPI. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the payment-service environment; never commit their values. Cash on delivery does not require Razorpay credentials. The notification service requires SMTP settings (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_AUTH`, `SMTP_TLS`). Keep credentials in Render environment variables, not source or `.env.example`.
 
 ## Run and test
 

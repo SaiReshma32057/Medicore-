@@ -1,0 +1,195 @@
+envVarGroups:
+  - name: medicore-mysql
+    envVars:
+      - key: MYSQL_HOST
+        sync: false
+      - key: MYSQL_PORT
+        sync: false
+      - key: MYSQL_USERNAME
+        sync: false
+      - key: MYSQL_PASSWORD
+        sync: false
+
+services:
+  - type: web
+    name: api-gateway
+    runtime: docker
+    rootDir: backend/api-gateway
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+      - key: JWT_SECRET
+        fromService:
+          type: pserv
+          name: user-service
+          envVarKey: JWT_SECRET
+
+  - type: pserv
+    name: eureka-server
+    runtime: docker
+    rootDir: backend/eureka-server
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+
+  - type: pserv
+    name: user-service
+    runtime: docker
+    rootDir: backend/user-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRATION_MS
+        value: "3600000"
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+
+  - type: pserv
+    name: medicine-service
+    runtime: docker
+    rootDir: backend/medicine-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+
+  - type: pserv
+    name: inventory-service
+    runtime: docker
+    rootDir: backend/inventory-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+
+  - type: pserv
+    name: order-service
+    runtime: docker
+    rootDir: backend/order-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+      - key: INVENTORY_SERVICE_NAME
+        value: inventory-service
+
+  - type: pserv
+    name: prescription-service
+    runtime: docker
+    rootDir: backend/prescription-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+
+  - type: pserv
+    name: payment-service
+    runtime: docker
+    rootDir: backend/payment-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+
+  - type: pserv
+    name: fulfillment-service
+    runtime: docker
+    rootDir: backend/fulfillment-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+
+  - type: pserv
+    name: delivery-service
+    runtime: docker
+    rootDir: backend/delivery-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+
+  - type: pserv
+    name: notification-service
+    runtime: docker
+    rootDir: backend/notification-service
+    dockerfilePath: Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    envVars:
+      - fromGroup: medicore-mysql
+      - key: EUREKA_SERVER_HOSTPORT
+        fromService:
+          type: pserv
+          name: eureka-server
+          property: hostport
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
